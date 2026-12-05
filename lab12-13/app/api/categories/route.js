@@ -1,0 +1,20 @@
+import { listCategories, createCategory } from '../../../lib/repository.js';
+import { validateCategory } from '../../../lib/validation.js';
+import { json, fail, serverError, readBody } from '../../../lib/http.js';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+export async function GET() {
+  try { return json(listCategories()); }
+  catch (error) { return serverError(error); }
+}
+export async function POST(request) {
+  try {
+    const parsed = await readBody(request);
+    if (parsed.error) return fail(parsed.error);
+    const { value, error } = validateCategory(parsed.body);
+    if (error) return fail(error);
+    return json(createCategory(value), 201);
+  } catch (error) { return serverError(error); }
+}
